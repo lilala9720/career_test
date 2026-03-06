@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>职业卡点诊断</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+  <!-- 首页 -->
+  <section id="page-home" class="page active">
+    <div class="container">
+      <div class="hero">
+        <h1 class="hero-title">职业卡点诊断</h1>
+        <p class="hero-subtitle">不测你是谁，测你为什么不动</p>
+        <p class="hero-desc">别的测评告诉你适合做什么<br>我们告诉你<strong>为什么你一直没做</strong></p>
+      </div>
+
+      <div class="plan-cards">
+        <div class="plan-card" onclick="openCodeModal('basic')">
+          <div class="plan-badge">快速版</div>
+          <div class="plan-price"><span class="price-symbol">&yen;</span><span class="price-num">0.9</span></div>
+          <ul class="plan-features">
+            <li>12道情境题</li>
+            <li>主导卡点类型</li>
+            <li>专属金句卡片</li>
+            <li>1位名人对标</li>
+          </ul>
+          <button class="btn btn-outline">开始诊断</button>
+        </div>
+
+        <div class="plan-card plan-card-featured" onclick="openCodeModal('full')">
+          <div class="plan-badge plan-badge-hot">完整版</div>
+          <div class="plan-price"><span class="price-symbol">&yen;</span><span class="price-num">9.9</span></div>
+          <ul class="plan-features">
+            <li>36道情境题</li>
+            <li>主导 + 次要卡点</li>
+            <li>专属金句卡片</li>
+            <li>完整雷达图</li>
+            <li>5位名人对标</li>
+            <li>3步行动方案</li>
+          </ul>
+          <button class="btn btn-primary">开始诊断</button>
+        </div>
+      </div>
+
+      <p class="home-footer">已有 <span id="user-count">2,847</span> 人完成诊断</p>
+    </div>
+  </section>
+
+  <!-- 验证码弹窗 -->
+  <div class="modal-overlay" id="code-modal" style="display:none;">
+    <div class="modal-card">
+      <button class="modal-close" onclick="closeCodeModal()">&times;</button>
+      <h3 class="modal-title" id="modal-title">输入验证码</h3>
+      <p class="modal-desc" id="modal-desc">付款后输入收到的验证码，即可开始诊断</p>
+      <input type="text" class="code-input" id="code-input" placeholder="请输入验证码" maxlength="10" autocomplete="off">
+      <p class="code-error" id="code-error"></p>
+      <button class="btn btn-primary" onclick="submitCode()">确认</button>
+    </div>
+  </div>
+
+  <!-- 答题页 -->
+  <section id="page-quiz" class="page">
+    <div class="container">
+      <div class="quiz-header">
+        <button class="back-btn" onclick="goHome()">&larr;</button>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+        <span class="progress-text" id="progress-text">1/12</span>
+      </div>
+
+      <div class="quiz-body">
+        <div class="question-card" id="question-card">
+          <p class="question-number" id="question-number">Q1</p>
+          <p class="question-text" id="question-text"></p>
+          <div class="options" id="options-container"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 计算中 -->
+  <section id="page-loading" class="page">
+    <div class="container loading-container">
+      <div class="loading-spinner"></div>
+      <p class="loading-text">正在分析你的职业卡点...</p>
+      <p class="loading-subtext">基于心理学模型计算中</p>
+    </div>
+  </section>
+
+  <!-- 结果页 -->
+  <section id="page-result" class="page">
+    <div class="container">
+      <div class="result-header">
+        <p class="result-label">你的主导职业卡点是</p>
+        <h2 class="result-type" id="result-type"></h2>
+        <p class="result-quote" id="result-quote"></p>
+      </div>
+
+      <!-- 截图卡片区域 -->
+      <div class="share-card" id="share-card">
+        <div class="share-card-inner">
+          <p class="share-card-label">我的职业卡点</p>
+          <h3 class="share-card-type" id="share-card-type"></h3>
+          <p class="share-card-quote" id="share-card-quote"></p>
+          <div class="share-card-footer">
+            <span>职业卡点诊断</span>
+            <span>扫码测你的</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 雷达图（完整版） -->
+      <div class="radar-section" id="radar-section" style="display:none;">
+        <h3 class="section-title">你的卡点雷达图</h3>
+        <div class="radar-wrapper">
+          <canvas id="radar-chart" width="300" height="300"></canvas>
+        </div>
+      </div>
+
+      <!-- 次要卡点（完整版） -->
+      <div class="secondary-section" id="secondary-section" style="display:none;">
+        <h3 class="section-title">次要卡点</h3>
+        <div class="secondary-card" id="secondary-card">
+          <h4 id="secondary-type"></h4>
+          <p id="secondary-desc"></p>
+        </div>
+      </div>
+
+      <!-- 卡点成因 -->
+      <div class="cause-section">
+        <h3 class="section-title">为什么你会卡在这里</h3>
+        <div class="cause-content" id="cause-content"></div>
+      </div>
+
+      <!-- 名人对标 -->
+      <div class="celeb-section">
+        <h3 class="section-title">和你一样的人</h3>
+        <div class="celeb-list" id="celeb-list"></div>
+      </div>
+
+      <!-- 行动建议（完整版） -->
+      <div class="action-section" id="action-section" style="display:none;">
+        <h3 class="section-title">你的3步行动方案</h3>
+        <div class="action-list" id="action-list"></div>
+      </div>
+
+      <!-- 底部 -->
+      <div class="result-footer">
+        <button class="btn btn-primary" onclick="saveCard()">保存卡片分享</button>
+        <button class="btn btn-outline" onclick="goHome()">重新测试</button>
+      </div>
+    </div>
+  </section>
+
+  <script src="codes.js"></script>
+  <script src="questions.js"></script>
+  <script src="results.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
